@@ -3,6 +3,11 @@
 The shell (`assets/shell.html`) already implements the frames, switchers and story
 panel. This file covers how the product inside the frames should look and behave.
 
+**If there's a design base repository, the product inside the frames uses its tokens,
+copy, components and entry points** (see SKILL.md, "Design base from a repository").
+Scope its theme tokens to the frames (e.g. `.web-app { --surface: …; }`) so the
+prototype's own controls keep theirs.
+
 **If the user has designs, they win.** Match their layout, type, colours, controls and
 copy, and use this file only for what the designs don't cover and for the prototype's
 own controls (switchers, story panel).
@@ -130,8 +135,22 @@ All sample data is invented.
   scrolled.
 - **Infinite scroll:** render a sentinel row after the loaded rows and watch it with an
   `IntersectionObserver`; re-create the observer after each redraw.
+- **Code that runs during start-up:** a function declared below can be called before
+  a `const`/`let` it uses is set (temporal dead zone); start-up code that reads state
+  must wait a tick (`await new Promise(r => setTimeout(r, 0))`) before touching it,
+  and capability set-up (`claude.use`) can throw synchronously when the page is opened
+  outside claude.ai. Use literals, not later `const`s, in functions called early.
+- **Single-line statements:** never put a `//` comment inside a one-line
+  `try { … } catch …`; it comments out the rest. Use `/* … */`.
 - **Hosted prototypes:** some hosts only keep plain `#name` hashes. Set
   `HASH_STYLE = 'plain'` in the shell; links then look like `#story-S3--iphone`.
+
+## Story navigation
+
+‹ and › buttons sit either side of the story selector and step through All stories,
+S1 … Sn in order (greyed out at the ends; the tooltip names the next story). Alt+← and
+Alt+→ do the same, except while typing in a field. Each step selects the story as the
+selector does and scrolls to the top.
 
 ## Story panel
 

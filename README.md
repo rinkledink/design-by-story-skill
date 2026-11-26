@@ -20,6 +20,15 @@ the shell works out the rest from a single `BUILD_ORDER`. A story shows only wha
 the stories before it add, so reviewers never see a later story's controls, labels or
 screens early. "All stories" shows the whole product.
 
+Stories are kept as small as possible: one new capability each, about three acceptance
+criteria, so no single story pulls too many features into the design. Claude drafts
+stories that small and proposes splits for bigger ones (you decide).
+
+Acceptance criteria describe behaviour in plain words ("I'm told it's saved"), not
+design ("I see the toast …"), so the design can change without the stories changing.
+
+Step through the stories with the ‹ › buttons beside the selector, or Alt+← / Alt+→.
+
 Links like `prototype.html#story=S2&device=iphone` open straight to a story on a device.
 For hosts that only keep plain `#name` links, the shell can write `#story-S2--iphone`
 instead.
@@ -29,11 +38,17 @@ instead.
 The prototype shows stories but never edits them. To add, change, move or split a
 story, ask Claude. Claude can also:
 
-- read stories from a tracker (Jira, Azure DevOps or similar) and, with your go-ahead,
-  write changes back (ACs in the same grouped Given / When / Then shape), with a link to
-  each story in the prototype;
 - match your existing designs (screenshots, Figma frames or a design system) instead
   of its own default look.
+
+Optional integrations (the skill works fully without them):
+
+- **Design base repository:** point Claude at your product's code repo (GitHub, Azure
+  DevOps) and the prototype uses its theme, copy, components and entry points. The top
+  bar shows which repo, branch and commit it's based on.
+- **Tracker** (Jira, Azure DevOps or similar): Claude reads stories from it and, with
+  your go-ahead, syncs and merges changes both ways. Syncing happens in the chat, not
+  from the prototype, which keeps a read-only link to each ticket.
 
 ## Install
 
@@ -53,7 +68,7 @@ Then ask Claude for a prototype, e.g. *"Prototype my app by story — here are t
 
 ## Contents
 
-- `skills/design-by-story/SKILL.md`: workflow, story format, AC rules and how to split stories
+- `skills/design-by-story/SKILL.md`: workflow, story format, AC rules, story sizing and splitting, design base and tracker sync
 - `skills/design-by-story/references/prototype-spec.md`: frames, tokens, type, components
 - `skills/design-by-story/assets/shell.html`: working template with five example stories (open it to try)
 - `skills/design-by-story/CHANGELOG.md`: what changed in each version

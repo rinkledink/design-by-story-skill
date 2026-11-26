@@ -5,7 +5,7 @@ description: Builds a one-file clickable prototype (web, Android, iPhone, iPad) 
 
 # Design by Story
 
-Version 1.2 (see CHANGELOG.md).
+Version 1.5 (see CHANGELOG.md).
 
 Build a single-file HTML prototype of a product, viewable on several devices, and
 **broken down by user story** the same way it is broken down by device.
@@ -26,25 +26,34 @@ pasted into a review or ticket. The shell supports two formats (see `HASH_STYLE`
 ## Workflow
 
 1. **Gather inputs** (ask only for what's missing, in one message):
-   - What the product is and who uses it.
+   - What the product is and who uses it, and **the persona to use in the stories**:
+     the user's real role (e.g. "auction manager"), not a generic "user". Use the same
+     persona in every story unless a story is for someone else.
    - **Existing designs**: screenshots, Figma frames or a design system. If they
      exist, the prototype matches them (see [Matching existing designs](#matching-existing-designs)).
+   - **Design base repository** (optional): the product's code repository, so the
+     prototype matches what's really built: theme, components, copy, entry points and
+     rules. Ask for the repo URL and branch. It can be any repo the user names, and can
+     be changed later (see [Design base from a repository](#design-base-from-a-repository-optional)).
    - Which devices to show. Default: Website + Android + iPhone. Tablet if field/kiosk use.
      Back-office and admin tools are usually website only.
    - The user stories, in any shape (a list, a backlog export, tracker items, feature docs).
-     If they're in a tracker, read them from it (see [Working with a tracker](#working-with-a-tracker)).
+     If they're in a tracker, read them from it (see [Working with a tracker](#working-with-a-tracker-optional)).
    - **The order the stories will be built in.** Stories build on each other in that
      order (see [Stories build up in order](#stories-build-up-in-order)).
-   - **AC format:** Given/When/Then, or plain rules? Default to Given/When/Then.
+   - **AC format:** Given/When/Then, or plain rules? Default to Given/When/Then, written
+     about behaviour and in plain words (see [Acceptance criteria](#acceptance-criteria)).
    - Priority (MoSCoW), story points and status, if they have them. Otherwise default
      to `should` / no points / `draft`.
    - The primary data model (main record + key fields), or infer it from the stories.
 
    Normalise every story to the [story format](#story-format). If the user has no
-   stories, draft 3–6 from the product description and confirm them before building.
+   stories, draft them from the product description, as [small as possible](#keep-stories-small),
+   and confirm them before building.
    If the user says you may rethink the stories, say what you changed and why.
 2. **Check the stories** against the [quality checklist](#quality-checklist). Raise
-   problems in one short list. Don't silently rewrite the user's wording.
+   problems in one short list. Propose splits for any story that does more than one
+   thing (see [Keep stories small](#keep-stories-small)). Don't silently rewrite the user's wording.
 3. **Plan screens per story.** For each story list the screens it touches on each
    device, **every region each screen shows** (cards, tables, footers, status labels),
    which story introduces each region, and the seed data the story needs. A story
@@ -145,10 +154,18 @@ restarts it cleanly. "All stories" uses `DEFAULT_SEED` and each device's home sc
   the first"), not one instance of it ("260 lots close over 3 h, 19:00–22:00").
   Put concrete values in the walkthrough. Use a worked example in an AC only when the
   user asks for one or the rule can't be stated clearly without it.
-- **Exact copy:** when an AC is about a message, quote the message
-  (`then I see “Nothing open right now.”`), never "a friendly message".
-- **Outcomes, not styling:** "it shows as Done", not "a green pill appears". A visual
-  detail is an AC only when it *is* the requirement.
+- **Behaviour, not design.** ACs say what the user can do and what happens, so the
+  design can change without the story changing. Leave out button and field names,
+  screen regions, exact wording and visual details: "when I close it", not "when I
+  click ✕"; "I'm told it's saved", not "I see the toast “Schedule saved.”"; "I can
+  tell there are lots in between that haven't loaded", not "blurred rows show". Exact
+  copy and layout live in the prototype (and the design base), not in the ACs. A
+  visual detail is an AC only when it *is* the requirement.
+- **Plain words (explain it like I'm five).** Short everyday words a new team member
+  or stakeholder understands at first read: "how long closing takes" rather than
+  "window duration"; "the lots in between move along one" rather than "subsequent
+  positions are decremented". Numbers that are business rules stay ("1 a minute",
+  "3 hours"). The story statement follows the same rule.
 - **Observable in this story.** If an outcome can only be seen through a later
   story's screen (e.g. recalculated times in a table that arrives in S3), record it
   as an assumption here and make it an AC in the later story.
@@ -165,6 +182,8 @@ Check each story before building it, and again whenever it changes:
 
 - Is the persona a real user role, and is the benefit something they'd say?
 - Does it deliver value on its own, given the stories before it?
+- Is it as small as it can be? Does it add one capability, or could part of it ship
+  on its own (see [Keep stories small](#keep-stories-small))?
 - Does every AC have an ID, a single behaviour, and an observable outcome **in this story**?
 - Does the story text mention anything a later story introduces (saving, publishing,
   a control from another story)? If so, remove it or move it to `outOfScope` with the
@@ -173,6 +192,28 @@ Check each story before building it, and again whenever it changes:
 - Is it in the right place in `BUILD_ORDER`, after every story it relies on?
 - Is every AC short, with a "when" only where there's an action, and do related ACs
   share their Given word for word?
+- Is every AC free of design detail (control names, layout, exact copy) and written in
+  plain words?
+
+## Keep stories small
+
+Break stories into the smallest chunks that still deliver value on their own, so each
+story adds as few features to the design as possible. A small story is easier to
+review, keeps the prototype honest about what each step adds, and stops one story from
+pulling in a whole feature set.
+
+- **One capability per story:** one new thing the user can do or see. "Add a task" and
+  "complete a task" are two stories, not one.
+- **Few ACs:** about 3. More than that usually means two stories.
+- **Few feature keys:** a story that `adds` more than one or two keys is probably too big.
+- **Extras come later:** filters, sorting, bulk actions, undo, notifications and settings
+  are their own stories after the basic one.
+- **Still whole:** each story is a complete `As a… I can… so that…` the persona would
+  value. Don't split below that (no "build the button" stories).
+
+When drafting stories, draft them this small. When the user gives bigger stories,
+propose splits once, in the check step, using the patterns in
+[Splitting a story](#splitting-a-story); split only the ones the user agrees to.
 
 ## Stories build up in order
 
@@ -200,6 +241,10 @@ just controls:
 - Data that every story genuinely needs to make sense (e.g. a lot's title) isn't gated.
   When in doubt, gate it.
 
+**The first story starts where the user starts.** The story that opens a flow starts
+on the page where the flow begins (e.g. the auction details page with its Change
+closing button), not inside the flow. Later stories may start inside it.
+
 ## Story functionality is off until its story is selected
 
 Every interaction a story introduces gets a feature key, listed in that story's
@@ -221,6 +266,54 @@ When one story must show the same screen with different data (a normal case, a l
 case, an empty case), don't write three seeds or three stories. Seed a small list of
 sample records and start the story on a list screen where the reviewer picks one
 (e.g. auctions with 50 lots, 260 lots and none). Name the cases in the walkthrough.
+
+## Design base from a repository (optional)
+
+Optional. Without a repo the prototype is designed from screenshots or the defaults in
+`references/prototype-spec.md`, and everything else in this skill works the same.
+
+The user can point the prototype at a code repository to base the design on, such as
+the product's front-end repo. It's configurable: the `DESIGN_BASE` block at the top of
+the shell's script holds the repo URL, name, branch, the commit read and the files
+read, and the top bar shows it. To switch repo, the user names a new one and Claude
+reads it and updates `DESIGN_BASE` and the product. Leave `repo` empty for no design
+base.
+
+**Changing the design base.** The user asks in the chat ("use repo X, branch Y as the
+design base", optionally with the feature's folder). Claude reads it, restyles the
+product, updates `DESIGN_BASE`, lists differences from the stories and republishes at
+the same link. Editing `DESIGN_BASE` by hand only changes the label in the top bar:
+the look, copy and rules come from what Claude read. To drop the design base, set
+`repo` to `''` and design from screenshots only.
+
+**Read before building.** Use whatever repo tools are connected (Azure DevOps code
+search returns whole files; GitHub via its API or raw files). Look for, in this order:
+
+1. **The feature's entry point.** Where the user starts the flow (which page, which
+   section, which button, and when it's hidden). Stories that open the flow start there.
+2. **Theme tokens.** The CSS variables or theme file (colours, radius, fonts, dark mode).
+   Map them onto the product's tokens inside the frames only; the shell keeps its own.
+3. **Copy.** The i18n / messages file for the feature. Use its wording for labels,
+   buttons, states and errors in the product UI.
+4. **Components and layout.** How the page and dialogs are built (full-screen modal,
+   card, sidebar), button variants and icons.
+5. **Rules.** Validation limits and states the code already has (maximums, error
+   messages, empty, forbidden, failed).
+
+**Record what you read** in `DESIGN_BASE.read` with the commit, so reviewers know which
+version the prototype reflects.
+
+**Stories stay design-free.** The repo shapes the prototype, not the acceptance
+criteria. When the repo does something the stories don't say, or says something
+different (a limit, a badge, a state), list it for the user and ask whether it belongs
+in a story. Don't add it to the stories unasked.
+
+**Screenshots and repo together.** Screenshots of a new design win over the repo for
+anything new; the repo wins for everything that already exists (tokens, page shell,
+copy, entry point).
+
+Never copy real customer, seller or buyer data from a repo's fixtures into the
+prototype; keep sample data invented.
 
 ## Matching existing designs
 
@@ -260,9 +353,9 @@ When an AC belongs in another existing story (not a split):
 
 ## Splitting a story
 
-When the user asks to split a story, or ACs could clearly ship separately, offer a
-split once, with the pattern you'd use. A story with more than about 5 ACs is a hint,
-not a rule. Don't split unless the user agrees.
+When the user asks to split a story, or a story is bigger than it needs to be (see
+[Keep stories small](#keep-stories-small)), offer a split once, with the pattern you'd
+use. Don't split unless the user agrees.
 
 1. **Choose a split pattern** and say which you used:
    - workflow steps (create → review → publish)
@@ -298,7 +391,10 @@ A story that's split *out* of another (a new sibling rather than children, e.g. 
 to bottom" taken out of S3) takes the next free story number, and the moved ACs
 follow [Moving ACs](#moving-acs-between-stories).
 
-## Working with a tracker
+## Working with a tracker (optional)
+
+Optional. Stories can live only in the prototype; skip this section if there's no
+tracker or its tools aren't connected.
 
 If the user keeps stories in a tracker (Azure DevOps, Jira or similar), the tracker
 is the master copy. Use the tracker's tools if they're connected.
@@ -324,7 +420,47 @@ is the master copy. Use the tracker's tools if they're connected.
   prototype.
 - **Report gaps**: stories in the prototype with no tracker item, tracker fields that
   still contradict the stories (template text, stale summaries), and items you were
-  not asked to update but that now reference moved ACs.
+  not asked to update but that now reference moved ACs. Flag items that are already
+  closed or done when their ACs change.
+- **Ticket titles** carry the story number so the two lists match: `S3 · See the lots
+  in closing order`. New stories (e.g. one split out of another) get a ticket under
+  the same parent when the user asks.
+
+### Sync and merge
+
+The tracker is the source of truth once stories are in it. When the user says "sync",
+"sync and merge" or "update ADO/Jira":
+
+1. **Read every ticket first** (title, description, ACs, points, state, changed date).
+2. **Merge edits made in the tracker** since the last push into the prototype: ACs
+   added, removed or reworded, points, notes. Keep the team's meaning but write it in
+   the skill's style (behaviour, plain words, Given/When/Then). Give an AC added
+   without an ID the next ID; note removals in `changes`.
+3. **Update the prototype's behaviour** where a merged edit changes it (e.g. "saving
+   closes the schedule"), re-run the checks and republish.
+4. **Push the merged version** back to every ticket, and report per ticket what came
+   from the tracker and what was pushed.
+
+Never overwrite the tracker without reading it first in the same turn.
+
+### Syncing happens in the chat, not in the prototype
+
+Reading and writing the tracker (sync, sync and merge, setting points, creating
+tickets) is done by Claude in the chat, with the connector's tools and claude.ai's
+approval prompts. Don't build Sync buttons, points pickers or other tracker controls
+into the prototype page:
+
+- Organisations often set connector tools to "Needs approval". A published page can't
+  get that approval reliably: the call fails with "connector access isn't confirmed
+  for this artifact" and the page can't show or give the approval itself (and must
+  never try to).
+- A page that can write to the tracker runs as whoever opens it, so it adds a write
+  path the team hasn't reviewed.
+- Syncing in the chat also updates the screens; a page could only update text.
+
+The prototype keeps a read-only link to each story's ticket (`tracker`) and shows the
+points from the last sync (`points`). When the user wants to sync, they ask in the
+chat: "sync with ADO" or "sync and merge".
 
 ## Verifying
 
@@ -337,6 +473,7 @@ test script for the session that, for every story:
 - checks **build-up**: no region, option, label or copy from a later story is present
   (search the rendered text for later stories' words, e.g. "Save", "Publish");
 - checks switching device mid-story keeps state;
+- if there's a design base, checks the entry point, copy and limits match the repo;
 - collects console errors and page errors.
 
 Re-run it after every change; regressions in other stories are common. Check

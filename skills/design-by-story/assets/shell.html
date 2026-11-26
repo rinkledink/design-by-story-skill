@@ -143,6 +143,15 @@ details.sec summary::-webkit-details-marker{display:none}
 details.sec summary::before{content:"▸ ";color:var(--ink-mute)}details.sec[open] summary::before{content:"▾ "}
 details.sec .n{font-weight:500;color:var(--ink-mute)}
 details.sec ul,details.sec ol{margin:6px 0 2px;font-size:13px}
+
+.design-base{font-size:12px;color:var(--ink-soft);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.design-base:hover{border-color:var(--line-strong)}
+.design-base[hidden]{display:none}
+
+.story-step{border:1px solid var(--line-strong);background:var(--surface);border-radius:10px;width:34px;height:36px;font-size:20px;line-height:1;color:var(--ink-soft)}
+.story-step:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}
+.story-step:disabled{opacity:.35;cursor:not-allowed}
+.switch-label{display:inline-flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -150,9 +159,12 @@ details.sec ul,details.sec ol{margin:6px 0 2px;font-size:13px}
 <!-- =================== SWITCHERS =================== -->
 <div class="topbar">
   <div class="seg" id="device-seg" role="group" aria-label="Device"><!-- rendered --></div>
-  <label class="switch-label"><span class="caps">Story</span>
+  <span class="switch-label"><label class="caps" for="story-select">Story</label>
+    <button class="story-step" id="story-prev" aria-label="Previous story" onclick="stepStory(-1)">‹</button>
     <select class="story-select" id="story-select" onchange="selectStory(this.value)"><!-- rendered --></select>
-  </label>
+    <button class="story-step" id="story-next" aria-label="Next story" onclick="stepStory(1)">›</button>
+  </span>
+  <a class="design-base" id="design-base" target="_blank" rel="noopener" hidden></a>
 </div>
 
 <div class="stage">
@@ -222,15 +234,15 @@ details.sec ul,details.sec ol{margin:6px 0 2px;font-size:13px}
     "ac": [
       {
         "id": "S1-AC1",
-        "text": "Given no tasks, then the list shows “No tasks yet. Add your first one above.”"
+        "text": "Given no tasks, then I’m told there are none yet and how to add one"
       },
       {
         "id": "S1-AC2",
-        "text": "Given a title, when I press Add, then it appears at the top as Open"
+        "text": "Given a title, when I add it, then it’s first in the list and still to do"
       },
       {
         "id": "S1-AC3",
-        "text": "Given a blank title, when I press Add, then nothing is added"
+        "text": "Given a blank title, when I add it, then nothing is added"
       }
     ],
     "acNext": 3,
@@ -257,11 +269,11 @@ details.sec ul,details.sec ol{margin:6px 0 2px;font-size:13px}
     "ac": [
       {
         "id": "S2-AC1",
-        "text": "Given an open task, when I tick it, then it shows as Done and I see “Marked done”"
+        "text": "Given a task still to do, when I mark it done, then it shows as done and I’m told"
       },
       {
         "id": "S2-AC2",
-        "text": "Given a done task, when I tick it, then it shows as Open and I see “Reopened”"
+        "text": "Given a done task, when I mark it not done, then it shows as still to do and I’m told"
       }
     ],
     "acNext": 3,
@@ -286,19 +298,19 @@ details.sec ul,details.sec ol{margin:6px 0 2px;font-size:13px}
     "ac": [
       {
         "id": "S3-AC1",
-        "text": "Given tasks of both statuses, when I choose Open, then only open tasks show"
+        "text": "Given tasks done and not done, when I show only open ones, then only open tasks show"
       },
       {
         "id": "S3-AC4",
-        "text": "Given tasks of both statuses, then All, Open and Done show how many tasks each has"
+        "text": "Given tasks done and not done, then I can see how many there are of each"
       },
       {
         "id": "S3-AC2",
-        "text": "Given the Open filter, when I tick a task, then it leaves the list"
+        "text": "Given only open tasks show, when I mark one done, then it leaves the list"
       },
       {
         "id": "S3-AC3",
-        "text": "Given no tasks match the filter, then I see “Nothing open right now.” or “Nothing done right now.”"
+        "text": "Given no tasks match what I’m showing, then I’m told there are none"
       }
     ],
     "acNext": 4,
@@ -321,15 +333,15 @@ details.sec ul,details.sec ol{margin:6px 0 2px;font-size:13px}
     "ac": [
       {
         "id": "S4-AC1",
-        "text": "Given a task, when I press ✕, then I’m asked to confirm"
+        "text": "Given a task, when I delete it, then I’m asked first"
       },
       {
         "id": "S4-AC2",
-        "text": "Given I’m asked to confirm, when I press Cancel, then nothing changes"
+        "text": "Given I’m asked to delete, when I say no, then nothing changes"
       },
       {
         "id": "S4-AC3",
-        "text": "Given I’m asked to confirm, when I press Delete, then the task is removed"
+        "text": "Given I’m asked to delete, when I say yes, then the task is gone"
       }
     ],
     "acNext": 3,
@@ -354,11 +366,11 @@ details.sec ul,details.sec ol{margin:6px 0 2px;font-size:13px}
     "ac": [
       {
         "id": "S5-AC1",
-        "text": "Given a task, when I choose a teammate, then their initials show and I see “Assigned to <name>”"
+        "text": "Given a task, when I give it to a teammate, then I can see who has it and I’m told"
       },
       {
         "id": "S5-AC2",
-        "text": "Given an assigned task, when I choose Unassigned, then the initials go"
+        "text": "Given a task someone has, when I take it off them, then nobody has it"
       }
     ],
     "acNext": 3,
@@ -379,6 +391,15 @@ details.sec ul,details.sec ol{margin:6px 0 2px;font-size:13px}
 <script>
 /* =================== DEVICES =================== */
 // id → switcher label. Remove entries (and their frame markup) you don't need.
+/* DESIGN BASE (optional): the repository the product inside the frames is based on.
+   Set repo to '' for none. Change it to base the prototype on another repository. */
+const DESIGN_BASE = {
+  repo: '',        // e.g. 'https://dev.azure.com/org/Project/_git/web-app' or 'https://github.com/org/web-app'
+  name: '',        // short name shown in the top bar
+  branch: 'main',
+  commit: '',      // the commit that was read
+  read: [],        // files read, e.g. 'src/app/global.css (theme tokens)'
+};
 const DEVICES = { web: 'Website', android: 'Android', iphone: 'iPhone', ipad: 'iPad' };
 const HOME = { web: 'list', android: 'list', iphone: 'list', ipad: 'list' };
 
@@ -579,7 +600,35 @@ function toast(device, msg){
 
 function allowedDevices(){ return currentStory ? currentStory.devices : Object.keys(DEVICES); }
 
+function renderDesignBase(){
+  const a = document.getElementById('design-base');
+  if (!DESIGN_BASE.repo){ a.hidden = true; return; }
+  a.hidden = false; a.href = DESIGN_BASE.repo;
+  a.title = DESIGN_BASE.read.length ? 'Read from:\n' + DESIGN_BASE.read.join('\n') : DESIGN_BASE.repo;
+  a.innerHTML = `<span class="caps">Design base</span> ${esc(DESIGN_BASE.name || DESIGN_BASE.repo)} · ${esc(DESIGN_BASE.branch)}${DESIGN_BASE.commit ? ` @ <span class="mono">${esc(DESIGN_BASE.commit)}</span>` : ''}`;
+}
+/* Previous / next story: All stories, then S1 … Sn. Alt+← / Alt+→ do the same. */
+function storyIds(){ return ['', ...STORIES.map(s => s.id)]; }
+function stepStory(dir){
+  const ids = storyIds(), j = ids.indexOf(currentStory ? currentStory.id : '') + dir;
+  if (j < 0 || j >= ids.length) return;
+  selectStory(ids[j]); window.scrollTo(0, 0);
+}
+document.addEventListener('keydown', e => {
+  if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+  e.preventDefault(); stepStory(e.key === 'ArrowLeft' ? -1 : 1);
+});
+function renderStepButtons(){
+  const ids = storyIds(), i = ids.indexOf(currentStory ? currentStory.id : '');
+  const prev = document.getElementById('story-prev'), next = document.getElementById('story-next');
+  prev.disabled = i <= 0; next.disabled = i >= ids.length - 1;
+  prev.title = i > 0 ? `Previous: ${ids[i - 1] || 'All stories'} (Alt+←)` : 'Previous story';
+  next.title = i < ids.length - 1 ? `Next: ${ids[i + 1]} (Alt+→)` : 'Next story';
+}
 function renderSwitchers(){
+  renderDesignBase();
+  renderStepButtons();
   const allowed = allowedDevices();
   document.getElementById('device-seg').innerHTML = Object.entries(DEVICES).map(([id, label]) =>
     `<button class="${id === currentDevice ? 'active' : ''}" ${allowed.includes(id) ? '' : 'disabled title="Not part of this story"'}
